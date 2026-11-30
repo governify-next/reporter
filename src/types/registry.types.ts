@@ -1,3 +1,9 @@
+export type Info = {
+    title: string;
+    description: string;
+    example: string;
+};
+
 export type StateUpdatedRange = {
     updatedFrom?: string;
     updatedTo?: string;
@@ -87,11 +93,7 @@ export type AgreementSignature = {
     };
     guarantee: {
         name: string;
-        info: {
-            title: string;
-            description: string;
-            example: string;
-        };
+        info: Info;
         numericExpression: string;
         comparator: string;
         threshold: number;
@@ -101,6 +103,7 @@ export type AgreementSignature = {
         };
         metrics: Array<{
             metricName: string;
+            info: Info;
         }>;
     };
     states?: AgreementState[];

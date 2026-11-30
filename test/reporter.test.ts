@@ -98,7 +98,12 @@ const agreementVersionStates: AgreementVersionStatesResponse = {
                             anchorDate: '2026-08-23T00:00:00.000Z',
                             period: [{ unit: 'day', value: 1 }],
                         },
-                        metrics: [{ metricName: 'metric' }],
+                        metrics: [
+                            {
+                                metricName: 'metric',
+                                info: { title: 'Metric', description: '', example: '' },
+                            },
+                        ],
                     },
                     states: [
                         buildState(),
@@ -616,7 +621,7 @@ describe('Grafana dashboard projection', () => {
         expect(guaranteeInfoPanel?.options?.content).toContain(
             '**Window:** 1 day · **Anchor date:** `2026-08-23T00:00:00.000Z`',
         );
-        expect(guaranteeInfoPanel?.options?.content).toContain('**Metrics:** `metric`');
+        expect(guaranteeInfoPanel?.options?.content).toContain('**Metrics:** Metric (`metric`)');
         expect(timelinePanels?.[0]?.title).toBe('Timeline - Guarantee title >= 1');
         expect(timelinePanels?.length).toBeGreaterThan(0);
         expect(signatureGaugePanels).toHaveLength(0);

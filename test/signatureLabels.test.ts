@@ -26,7 +26,12 @@ const version = (): AgreementVersion => ({
                 comparator: '>=',
                 threshold: 1,
                 window: { anchorDate: '2026-01-01T00:00:00Z', period: [{ unit: 'day', value: 1 }] },
-                metrics: [{ metricName: 'metric' }],
+                metrics: [
+                    {
+                        metricName: 'metric',
+                        info: { title: 'Metric', description: '', example: '' },
+                    },
+                ],
             },
         })),
     },
