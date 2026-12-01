@@ -636,7 +636,9 @@ const buildGuaranteeInfoPanel = (
     const windowPeriod = guarantee.window.period
         .map(({ value, unit }) => `${value} ${unit}`)
         .join(', ');
-    const metricNames = guarantee.metrics.map(({ metricName }) => `\`${metricName}\``).join(', ');
+    const metrics = guarantee.metrics
+        .map(({ metricName, info }) => `${info.title} (\`${metricName}\`)`)
+        .join(', ');
     const condition = `${guarantee.numericExpression} ${guarantee.comparator} ${guarantee.threshold}`;
 
     return {
@@ -652,7 +654,7 @@ const buildGuaranteeInfoPanel = (
                 `**Condition:** \`${condition}\``,
                 `**Window:** ${windowPeriod} · **Anchor date:** \`${guarantee.window.anchorDate}\``,
                 `---`,
-                `**Metrics:** ${metricNames}`,
+                `**Metrics:** ${metrics}`,
                 `**Formula:** \`${guarantee.numericExpression}\``,
                 `**Comparator:** \`${guarantee.comparator}\` · **Threshold:** \`${guarantee.threshold}\``,
             ].join('\n\n'),
