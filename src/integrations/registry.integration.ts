@@ -120,13 +120,13 @@ export const getAgreementVersion = async (
 };
 
 export const getAgreementTemplate = async (
-    orgName: string,
-    agreementTemplateName: string,
+    orgId: string,
+    agreementTemplateId: string,
 ): Promise<AgreementTemplate> => {
-    const path = `/api/v1/organizations/${encodePathSegment(orgName)}/agreementTemplates/${encodePathSegment(agreementTemplateName)}`;
+    const path = `/api/v1/organizations/${encodePathSegment(orgId)}/agreementTemplates/${encodePathSegment(agreementTemplateId)}`;
     return await requestRegistryData<AgreementTemplate>(
         path,
-        `agreement template ${agreementTemplateName}`,
+        `agreement template ${agreementTemplateId}`,
     );
 };
 
