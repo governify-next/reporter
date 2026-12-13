@@ -133,6 +133,7 @@ export type AgreementCollectionForTasks = {
 export type AgreementVersion = {
     versionNumber: number;
     contract: {
+        agreementTemplateId: string;
         agreementTemplateName: string;
         validity: {
             timezone: string;

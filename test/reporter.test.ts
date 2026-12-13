@@ -5,6 +5,7 @@ import * as registryIntegration from '../src/integrations/registry.integration.j
 import * as influxService from '../src/services/influx.service.js';
 import * as dashboardService from '../src/services/dashboard.service.js';
 import * as grafanaIntegration from '../src/integrations/grafana.integration.js';
+import * as scopeManagerIntegration from '../src/integrations/scope-manager.integration.js';
 import * as serviceAuthentication from '../src/utils/serviceAuthentication.js';
 import { connectInflux, disconnectInflux, writeInfluxPoints } from '../src/db/influx.js';
 import * as influxDb from '../src/db/influx.js';
@@ -73,6 +74,7 @@ const agreementVersionStates: AgreementVersionStatesResponse = {
     agreementVersion: {
         versionNumber: 2,
         contract: {
+            agreementTemplateId: '69cbd30332c8b7152e9aa73a',
             agreementTemplateName: 'template',
             validity: {
                 timezone: 'Europe/Madrid',
@@ -129,7 +131,7 @@ const agreementVersionStates: AgreementVersionStatesResponse = {
 };
 
 describe('Registry integration', () => {
-    it('loads the agreement template and encodes its organization and name', async () => {
+    it('loads the agreement template by organization and template ids', async () => {
         const template = {
             name: 'template/name',
             guarantees: [{ guaranteeTemplateName: 'guarantee' }],
@@ -142,10 +144,13 @@ describe('Registry integration', () => {
         vi.stubGlobal('fetch', fetchMock);
 
         expect(
-            await registryIntegration.getAgreementTemplate('organization name', 'template/name'),
+            await registryIntegration.getAgreementTemplate(
+                '69cbd2f132c8b7152e9aa720',
+                '69cbd30332c8b7152e9aa73a',
+            ),
         ).toEqual(template);
         expect(fetchMock).toHaveBeenCalledWith(
-            `${bootEnv.REGISTRY_SERVICE_URL.replace(/\/+$/, '')}/api/v1/organizations/organization%20name/agreementTemplates/template%2Fname`,
+            `${bootEnv.REGISTRY_SERVICE_URL.replace(/\/+$/, '')}/api/v1/organizations/69cbd2f132c8b7152e9aa720/agreementTemplates/69cbd30332c8b7152e9aa73a`,
             expect.objectContaining({ method: 'GET' }),
         );
     });
@@ -306,6 +311,10 @@ describe('InfluxDB State projection', () => {
 
 describe('Grafana dashboard projection', () => {
     beforeEach(() => {
+        vi.spyOn(scopeManagerIntegration, 'getScope').mockResolvedValue({
+            _id: 'scope-id',
+            organizationId: '69cbd2f132c8b7152e9aa720',
+        });
         vi.spyOn(registryIntegration, 'getAgreementTemplate').mockResolvedValue({
             name: 'template',
             guarantees: [{ guaranteeTemplateName: 'guarantee' }],
@@ -370,8 +379,8 @@ describe('Grafana dashboard projection', () => {
         );
 
         expect(registryIntegration.getAgreementTemplate).toHaveBeenCalledWith(
-            'organization',
-            'template',
+            '69cbd2f132c8b7152e9aa720',
+            '69cbd30332c8b7152e9aa73a',
         );
         const { panels } = saveDashboardSpy.mock.calls[0][0] as {
             panels: Array<{
@@ -1339,6 +1348,7 @@ describe('Reporter routes', () => {
             scopeId: 'scope-id',
             agColId: agreementVersionStates.agColId,
             agreementVersion: 2,
+            agreementTemplateId: '69cbd30332c8b7152e9aa73a',
             agreementTemplateName: 'template',
             grafanaUid: 'uid',
             grafanaUrl: 'http://grafana/d/uid',

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import * as registryIntegrations from '../integrations/registry.integration.js';
+import * as scopeManagerIntegration from '../integrations/scope-manager.integration.js';
 import * as grafanaIntegration from '../integrations/grafana.integration.js';
 import { bootEnv } from '../config/bootConfig.js';
 import type {
@@ -1074,9 +1075,10 @@ export const createAgreementVersionDashboard = async (
     agreementVersion: string,
     signatureLabelMode: SignatureLabelMode = 'label',
 ) => {
-    const [selectedAgreementVersion, agreement] = await Promise.all([
+    const [selectedAgreementVersion, agreement, scope] = await Promise.all([
         registryIntegrations.getAgreementVersion(orgName, scopeId, agColId, agreementVersion),
         registryIntegrations.getAgreementCollectionInfo(orgName, agColId),
+        scopeManagerIntegration.getScope(orgName, scopeId),
     ]);
 
     const context: DashboardContext = {
@@ -1090,8 +1092,8 @@ export const createAgreementVersionDashboard = async (
 
     const signatures = selectedAgreementVersion.contract.signatures;
     const agreementTemplate = await registryIntegrations.getAgreementTemplate(
-        orgName,
-        context.agreementTemplateName,
+        scope.organizationId,
+        selectedAgreementVersion.contract.agreementTemplateId,
     );
     const grafanaUid = buildDashboardUid(context);
     const dashboard = buildDashboard(
