@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0](https://github.com/governify-next/reporter/compare/v1.2.0...v1.3.0) (2026-12-17)
+
+
+### Features
+
+* add endpoint for retrieving grafana version dashboard url ([2bfd3f7](https://github.com/governify-next/reporter/commit/2bfd3f7dc908171c42b86fdade18f89b15721607))
+* echarts integration ([f3bfba6](https://github.com/governify-next/reporter/commit/f3bfba64e77b44967e58ea806c95783a42a20b38))
+* echarts integration (AI) ([bf6020a](https://github.com/governify-next/reporter/commit/bf6020a807033807b0255230c948a248cfe9e399))
+* enhance metrics structure to include info ([4aeba84](https://github.com/governify-next/reporter/commit/4aeba8486da5b3e5499631ed5359afc7477e8478))
+* enhance metrics structure to include info ([39f36cf](https://github.com/governify-next/reporter/commit/39f36cfe0644ac47cb823c1cdf0f5db2c4778c1a))
+* new release ([3e4b6e6](https://github.com/governify-next/reporter/commit/3e4b6e6897e285dc347a258fe3256a5c6353d787))
+
+
+### Bug Fixes
+
+* .env.example disable slow reconnection strategy for InfluxDB ([713930d](https://github.com/governify-next/reporter/commit/713930d061a332be4c5f7c0c736ac22daa06e105))
+* unify authentication scheme to BearerAuth across API endpoints ([7b7655a](https://github.com/governify-next/reporter/commit/7b7655a46b3274d86ce0da3523bbf0985fb81cba))
+
 ## [1.2.0](https://github.com/governify-next/reporter/compare/v1.1.1...v1.2.0) (2026-09-29)
 
 
