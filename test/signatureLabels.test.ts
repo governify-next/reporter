@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { serviceRequest } from './serviceRequest.js';
 import * as registry from '../src/integrations/registry.integration.js';
 import * as grafana from '../src/integrations/grafana.integration.js';
+import * as scopeManager from '../src/integrations/scope-manager.integration.js';
 import type { AgreementVersion } from '../src/types/registry.types.js';
 
 const route =
@@ -9,6 +10,7 @@ const route =
 const version = (): AgreementVersion => ({
     versionNumber: 1,
     contract: {
+        agreementTemplateId: '69cbd30332c8b7152e9aa73a',
         agreementTemplateName: 'template',
         validity: {
             timezone: 'Europe/Madrid',
@@ -26,7 +28,12 @@ const version = (): AgreementVersion => ({
                 comparator: '>=',
                 threshold: 1,
                 window: { anchorDate: '2026-01-01T00:00:00Z', period: [{ unit: 'day', value: 1 }] },
-                metrics: [{ metricName: 'metric' }],
+                metrics: [
+                    {
+                        metricName: 'metric',
+                        info: { title: 'Metric', description: '', example: '' },
+                    },
+                ],
             },
         })),
     },
@@ -45,6 +52,10 @@ describe('dashboard signature label selection', () => {
     beforeEach(() => {
         vi.spyOn(registry, 'getAgreementCollectionInfo').mockResolvedValue({ name: 'agreement' });
         vi.spyOn(registry, 'getAgreementVersion').mockResolvedValue(version());
+        vi.spyOn(scopeManager, 'getScope').mockResolvedValue({
+            _id: 'scope',
+            organizationId: '69cbd2f132c8b7152e9aa720',
+        });
         vi.spyOn(registry, 'getAgreementTemplate').mockResolvedValue({
             name: 'template',
             guarantees: [{ guaranteeTemplateName: 'guarantee' }],

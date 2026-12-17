@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import * as registryIntegrations from '../integrations/registry.integration.js';
+import * as scopeManagerIntegration from '../integrations/scope-manager.integration.js';
 import * as grafanaIntegration from '../integrations/grafana.integration.js';
 import { bootEnv } from '../config/bootConfig.js';
 import type {
@@ -96,7 +97,9 @@ const buildValidityQuickRange = (validity: AgreementVersion['contract']['validit
     };
 };
 
-const buildDashboardUid = (context: DashboardContext) => {
+const buildDashboardUid = (
+    context: Pick<DashboardContext, 'orgName' | 'scopeId' | 'agColId' | 'agreementVersion'>,
+) => {
     const hash = crypto
         .createHash('sha1')
         .update(
@@ -634,7 +637,9 @@ const buildGuaranteeInfoPanel = (
     const windowPeriod = guarantee.window.period
         .map(({ value, unit }) => `${value} ${unit}`)
         .join(', ');
-    const metricNames = guarantee.metrics.map(({ metricName }) => `\`${metricName}\``).join(', ');
+    const metrics = guarantee.metrics
+        .map(({ metricName, info }) => `${info.title} (\`${metricName}\`)`)
+        .join(', ');
     const condition = `${guarantee.numericExpression} ${guarantee.comparator} ${guarantee.threshold}`;
 
     return {
@@ -650,7 +655,7 @@ const buildGuaranteeInfoPanel = (
                 `**Condition:** \`${condition}\``,
                 `**Window:** ${windowPeriod} · **Anchor date:** \`${guarantee.window.anchorDate}\``,
                 `---`,
-                `**Metrics:** ${metricNames}`,
+                `**Metrics:** ${metrics}`,
                 `**Formula:** \`${guarantee.numericExpression}\``,
                 `**Comparator:** \`${guarantee.comparator}\` · **Threshold:** \`${guarantee.threshold}\``,
             ].join('\n\n'),
@@ -1070,9 +1075,10 @@ export const createAgreementVersionDashboard = async (
     agreementVersion: string,
     signatureLabelMode: SignatureLabelMode = 'label',
 ) => {
-    const [selectedAgreementVersion, agreement] = await Promise.all([
+    const [selectedAgreementVersion, agreement, scope] = await Promise.all([
         registryIntegrations.getAgreementVersion(orgName, scopeId, agColId, agreementVersion),
         registryIntegrations.getAgreementCollectionInfo(orgName, agColId),
+        scopeManagerIntegration.getScope(orgName, scopeId),
     ]);
 
     const context: DashboardContext = {
@@ -1086,8 +1092,8 @@ export const createAgreementVersionDashboard = async (
 
     const signatures = selectedAgreementVersion.contract.signatures;
     const agreementTemplate = await registryIntegrations.getAgreementTemplate(
-        orgName,
-        context.agreementTemplateName,
+        scope.organizationId,
+        selectedAgreementVersion.contract.agreementTemplateId,
     );
     const grafanaUid = buildDashboardUid(context);
     const dashboard = buildDashboard(
@@ -1135,5 +1141,31 @@ export const createAgreementVersionDashboard = async (
         grafanaStatus: savedDashboard.status,
         grafanaVersion: savedDashboard.version,
         panels: Array.isArray(dashboard.panels) ? dashboard.panels.length : 0,
+    };
+};
+
+export const getAgreementVersionDashboard = async (
+    orgName: string,
+    scopeId: string,
+    agColId: string,
+    agreementVersion: string,
+) => {
+    const selectedAgreementVersion = await registryIntegrations.getAgreementVersion(
+        orgName,
+        scopeId,
+        agColId,
+        agreementVersion,
+    );
+    const { dashboard } = await grafanaIntegration.getDashboard(
+        buildDashboardUid({
+            orgName,
+            scopeId,
+            agColId,
+            agreementVersion: selectedAgreementVersion.versionNumber,
+        }),
+    );
+
+    return {
+        grafanaUrl: `${bootEnv.GRAFANA_PUBLIC_URL.replace(/\/+$/, '')}/d/${dashboard.uid}`,
     };
 };

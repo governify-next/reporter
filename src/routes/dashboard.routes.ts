@@ -1,11 +1,23 @@
 import { Router } from 'express';
 import * as dashboardController from '../controllers/dashboard.controller.js';
-import { checkServiceAuthentication } from '../middlewares/authenticator.validator.js';
+import {
+    checkServiceAuthentication,
+    checkUserAuthentication,
+} from '../middlewares/authenticator.validator.js';
 
 export const dashboardRoutes = Router();
 
+const dashboardPath =
+    '/dashboards/organizations/:orgName/scopes/:scopeId/agreementCollections/:agColId/agreementVersions/:agreementVersion';
+
 dashboardRoutes.post(
-    '/dashboards/organizations/:orgName/scopes/:scopeId/agreementCollections/:agColId/agreementVersions/:agreementVersion',
+    dashboardPath,
     checkServiceAuthentication,
     dashboardController.createAgreementVersionDashboard,
+);
+
+dashboardRoutes.get(
+    dashboardPath,
+    checkUserAuthentication,
+    dashboardController.getAgreementVersionDashboard,
 );
